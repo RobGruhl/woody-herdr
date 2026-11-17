@@ -1,6 +1,6 @@
 import { View, div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { theme, run, props, window, shared, setShared, updates, layout, appHome, readTextFile } from "herdr";
+import { theme, run, props, window, shared, setShared, updates, layout, appHome, readTextFile, spaces } from "herdr";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -32,6 +32,15 @@ export default class WorkspaceChrome extends View {
     if (!second) readTextFile(`${appHome()}-2/settings.json`).then((text) => {
       if (text !== null) { this.name = "Clawdr 1"; cx.notify(); }
     }).catch(() => {});
+  }
+
+  // Clicking the name goes to the tab named after this window ("Clawdr 2"), where the
+  // other window's send button puts terminals. Nothing happens if there is no such tab.
+  goHome() {
+    for (const space of spaces()) {
+      const tab = space.tabs.find((tab) => tab.name === this.name);
+      if (tab) return run("tab.select", { id: tab.id });
+    }
   }
 
   button(id, label, action) {
@@ -69,7 +78,7 @@ export default class WorkspaceChrome extends View {
     }
     return h_flex().size_full().bg(t.chrome).pl(collapsed ? 6 : 14).pr(10).gap(4).items_center().text_size(13.5)
       .when(window()?.platform === "macos" && !collapsed, el => el.pl(76))
-      .when(!collapsed, el => el.child(h_flex().flex_1().gap(8).items_center().child(image("mods/clawdr-chrome/clawd-ram-gpt.svg").w(33).h(18)).child(props()?.print
+      .when(!collapsed, el => el.child(h_flex().id("clawdr-home").flex_1().gap(8).items_center().on_click(() => this.goHome()).child(image("mods/clawdr-chrome/clawd-ram-gpt.svg").w(33).h(18)).child(props()?.print
         // The paper-desk layout's header: the name in printer's small caps (mods/paper-pane/fonts).
         ? div().font_family("IM FELL English SC").text_size(18).text_color(t.foreground).child(this.name ?? "Clawdr")
         : div().font_semibold().text_color(t.foreground).child(this.name ?? "Clawdr"))))
