@@ -56,7 +56,7 @@ To use the sounds, add this to `~/.config/herdr-app/settings.json` (it applies i
 
 ![Herdr displaying the illuminated manuscript layout](layouts/illuminated-manuscript.png)
 
-The sidebar opens with a gilded **H** and closes with a shepherd watching his flock. Across the binding fold, the active space becomes the running title. The red folio number follows the tab’s position. A goldfinch sits among the acanthus leaves in the outer margin, clear of the terminal columns. Open **Paper** next to the folio number to choose Pumiced vellum, Hair-side parchment, Laid rag paper, or the original vellum. Click a swatch or press 1–4 with the menu open. The choice is saved with the layout in that Herdr home. Pumiced vellum is the default. All four surfaces keep your terminal font. [Research, color samples and GPT Image prompts](art/illuminated-manuscript-prompts.md#writing-surfaces)
+The sidebar opens with a gilded **H** and closes with a shepherd watching his flock. Across the binding fold, the active space becomes the running title. The red folio number follows the tab’s position. A goldfinch sits among the acanthus leaves in the outer margin, clear of the terminal columns. Open **Paper & Ink** next to the folio number. Choose a writing surface with keys 1–4. With Berkeley Mono omniberk installed, select one of its twelve ink weights, from Thin to Black. Keys 5–9 select the first five weights. Paper and ink selections are saved independently for each Herdr home. Pumiced vellum is the default paper. [Research, color samples and GPT Image prompts](art/illuminated-manuscript-prompts.md#writing-surfaces)
 
 Select it from Herdr’s layout picker or run:
 

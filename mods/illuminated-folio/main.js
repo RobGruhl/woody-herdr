@@ -2,7 +2,7 @@
 // The painted borders occupy layout blocks of their own, outside the terminals.
 import { View, div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { closeOverlay, layout, nextCommand, openOverlay, props, run, settings, shared, setShared, spaces, theme, window } from "herdr";
+import { closeOverlay, fonts, layout, nextCommand, openOverlay, props, run, settings, shared, setShared, spaces, theme, window } from "herdr";
 
 const ART = "mods/illuminated-folio/art";
 const INK = "mods/paper-pane/ink";
@@ -16,6 +16,20 @@ const stockImage = stock => `${ART}/${stock.file}.jpg`;
 const activeStock = () => STOCKS.find(stock => stockImage(stock) === layout()?.background?.image);
 const MENU_WIDTH = 268;
 const ROW_HEIGHT = 50;
+const OMNIBERK = "Berkeley Mono omniberk";
+// These are the weight classes embedded in the compiled OTFs.
+const OMNI_INKS = [
+  ["Thin", 100], ["ExtraLight", 200], ["Light", 300], ["SemiLight", 350],
+  ["Retina", 375], ["Book", 450], ["Regular", 466], ["Medium", 500],
+  ["SemiBold", 600], ["Bold", 700], ["ExtraBold", 800], ["Black", 900],
+].map(([name, weight]) => ({ name: `${name} · ${weight}`, weight }));
+const INK_ROW_HEIGHT = 34;
+const terminalBlock = root => root?.children?.find(node => node.id === "work")
+  ?.children?.find(node => node.id === "work-body")?.children?.find(node => node.id === "main");
+
+// Both sidebar illustrations use the same margins. In the rail, the H stands alone.
+const sidebarArtWidth = w => w < 160 ? Math.max(24, Math.round(w * 43 / 246))
+  : Math.floor((w - 24) * 0.9);
 
 function folio(number) {
   if (number < 1 || number >= 4000) return String(number);
@@ -53,14 +67,13 @@ export default class IlluminatedFolio extends View {
 
   openStocks(bounds) {
     openOverlay({ mod: "illuminated-folio", kind: "popup", props: { role: "stock-menu" },
-      width: MENU_WIDTH, height: 40 + ROW_HEIGHT * STOCKS.length,
+      width: MENU_WIDTH, height: 68 + ROW_HEIGHT * STOCKS.length + INK_ROW_HEIGHT * (fonts().includes(OMNIBERK) ? 6 : 1),
       ...(bounds ? { at: { x: Math.max(4, bounds.x + bounds.width - MENU_WIDTH), y: bounds.y + bounds.height + 3 } } : {}) });
   }
 
   selectStock(stock) {
     const root = layout();
-    const body = root?.children?.find(node => node.id === "work")?.children?.find(node => node.id === "work-body");
-    const pane = body?.children?.find(node => node.id === "main")?.content?.pane;
+    const pane = terminalBlock(root)?.content?.pane;
     closeOverlay(props().overlay);
     if (!pane || activeStock() === stock) return;
     const background = { image: stockImage(stock), fit: "cover" };
@@ -70,12 +83,30 @@ export default class IlluminatedFolio extends View {
     run("layout.set", { layout: root });
   }
 
+  selectInk(ink) {
+    const root = layout();
+    const terminal = terminalBlock(root);
+    closeOverlay(props().overlay);
+    if (!terminal) return;
+    // Older versions saved the choice on the tab block. The renderer reads weight at the root.
+    if ([OMNIBERK, "Berkeley Mono thickberk", "Berkeley Mono thickerberk"].includes(terminal.font)) {
+      delete terminal.font;
+      delete terminal.font_weight;
+    }
+    root.font = OMNIBERK;
+    root.font_weight = ink.weight;
+    run("layout.set", { layout: root });
+  }
+
   stockMenu() {
     const t = theme();
     const selected = activeStock();
-    return v_flex().id("folio-stock-menu").size_full().bg(t.popover).p(5)
+    const root = layout();
+    const available = fonts().includes(OMNIBERK);
+    return v_flex().id("folio-stock-menu").size_full().bg(t.popover).p(5).overflow_y_scroll()
       .track_focus(this.handle).on_key_down(e => {
         if (/^[1-4]$/.test(e.key)) this.selectStock(STOCKS[Number(e.key) - 1]);
+        if (available && /^[5-9]$/.test(e.key)) this.selectInk(OMNI_INKS[Number(e.key) - 5]);
       })
       .child(div().px(8).py(4).text_size(15).text_color(t.accent).child("Writing surface"))
       .children(STOCKS.map((stock, i) => h_flex().id(`stock-${stock.file}`).h(ROW_HEIGHT).flex_none()
@@ -85,7 +116,16 @@ export default class IlluminatedFolio extends View {
         .child(v_flex().flex_1().min_w(0)
           .child(div().text_size(15).text_color(t.foreground).child(stock.name))
           .child(div().text_size(12).text_color(t.muted).child(stock.grain)))
-        .child(div().text_size(13).text_color(t.accent).child(selected === stock ? "✓" : String(i + 1)))));
+        .child(div().text_size(13).text_color(t.accent).child(selected === stock ? "✓" : String(i + 1)))))
+      .child(div().px(8).py(4).border_t(1).border_color(t.border).text_size(15).text_color(t.accent).child("Terminal ink weight"))
+      .when(!available, el => el.child(div().px(8).py(4).text_size(13).text_color(t.muted).child("Install Berkeley Mono omniberk to select a weight.")))
+      .children((available ? OMNI_INKS : []).map((ink, i) => h_flex().id(`folio-ink-${ink.weight}`).h(INK_ROW_HEIGHT).flex_none()
+        .px(8).gap(9).items_center().text_color(t.foreground).cursor_pointer()
+        .hover(row => row.bg(t.hover)).on_click(() => this.selectInk(ink))
+        .child(div().w(45).text_center().font_family(OMNIBERK).font_weight(ink.weight).text_size(16).child("Aa"))
+        .child(div().flex_1().text_size(15).child(ink.name))
+        .child(div().text_size(13).text_color(t.muted)
+          .child(root?.font === OMNIBERK && root.font_weight === ink.weight ? "✓" : i < 5 ? String(i + 5) : ""))));
   }
 
   brand() {
@@ -95,10 +135,10 @@ export default class IlluminatedFolio extends View {
     const narrow = width < 160;
     const mac = window()?.platform === "macos";
     const topInset = narrow && mac && !window()?.fullscreen ? 19 : 0;
-    // "erdr" in Luminari is 1.91 em wide. Fit it and the square initial between 12px margins.
+    // "erdr" in Luminari is 1.91 em wide.
     const typeRatio = 33 / 43;
-    const initialSize = w => w < 160 ? Math.max(24, Math.round(w * 43 / 246))
-      : Math.floor((w - 24) / (1 + 1.91 * typeRatio));
+    const initialSize = w => w < 160 ? sidebarArtWidth(w)
+      : Math.floor(sidebarArtWidth(w) / (1 + 1.91 * typeRatio));
     const side = initialSize(width);
     const initial = image(`${ART}/${narrow ? "initial-h.png" : "initial-h-large.jpg"}`).size(side).flex_none();
     const toggle = () => {
@@ -111,7 +151,7 @@ export default class IlluminatedFolio extends View {
         if (size.width <= 0) return;
         const zoom = settings().zoom || 1;
         const w = Math.round(size.width / zoom);
-        const height = w < 160 ? 68 : 26 + Math.ceil(initialSize(w) * 1.05) + 10;
+        const height = w < 160 ? 68 : 26 + Math.ceil(initialSize(w) * 1.05) + 14;
         if (Math.abs(size.height / zoom - height) > 1) run("layout.resize", { id: "brand", px: height });
         if (w !== this.brandWidth) { this.brandWidth = w; cx.notify(); }
       })
@@ -147,29 +187,64 @@ export default class IlluminatedFolio extends View {
       .child(h_flex().id("folio-paper").flex_none().items_center().gap(5).px(6).h(26)
         .text_size(15).text_color(t.muted).cursor_pointer().hover(el => el.bg(t.hover))
         .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); this.openStocks(e.bounds); })
-        .child("Paper").child(svg(`${INK}/chevron-down.svg`).size(11)))
+        .child("Paper & Ink").child(svg(`${INK}/chevron-down.svg`).size(11)))
       .when(Boolean(tab), el => el.child(div().flex_none().italic().text_size(18)
         .text_color(t.accent).child(`fol. ${folio(tab.index)}`)));
+  }
+
+  illuminatedRule(vertical) {
+    const length = 190;
+    const breadth = 11;
+    const strip = vertical ? v_flex() : h_flex();
+    const file = vertical ? "line-filler-vertical.jpg" : "line-filler.jpg";
+    if (vertical) {
+      strip.cursor_col_resize().on_mouse_down("left", (event, cx) => {
+        const sidebar = layout()?.children?.find(node => node.id === "sidebar");
+        if (!sidebar) return;
+        this.resizeDrag = { x: event.position.x, width: sidebar.hidden ? 0 : sidebar.size.px,
+          min: sidebar.min, max: sidebar.max, hidden: sidebar.hidden };
+        cx.stop_propagation();
+      }).on_window_mouse_move(event => {
+        const drag = this.resizeDrag;
+        if (!drag) return;
+        if (event.pressed_button !== "left") { this.resizeDrag = null; return; }
+        const delta = (event.position.x - drag.x) / (settings().zoom || 1);
+        if (drag.hidden && delta <= 0) return;
+        const width = Math.round(Math.max(drag.min, Math.min(drag.max, drag.width + delta)));
+        if (width === drag.lastWidth) return;
+        if (drag.hidden) { run("layout.show", { id: "sidebar" }); drag.hidden = false; }
+        run("layout.resize", { id: "sidebar", px: width });
+        drag.lastWidth = width;
+      }).on_window_mouse_up("left", () => { this.resizeDrag = null; });
+    }
+    return strip.id(vertical ? "illuminated-divider" : "gilded-rule").size_full().overflow_hidden()
+      .on_size_change((size, cx) => {
+        const span = vertical ? size.height : size.width;
+        const tiles = Math.ceil(span / ((settings().zoom || 1) * length));
+        if (tiles !== this.tiles) { this.tiles = tiles; cx.notify(); }
+      })
+      .children(Array.from({ length: this.tiles ?? 7 }, () => image(`${ART}/${file}`)
+        .w(vertical ? breadth : length).h(vertical ? length : breadth).flex_none()));
   }
 
   render() {
     const role = props()?.role;
     if (role === "stock-menu") return this.stockMenu();
     if (role === "running-title") return this.runningTitle();
-    if (role === "line-filler") {
-      // Repeat at the physical scale of the penwork, including on ultrawide displays.
-      const width = 190;
-      return h_flex().id("gilded-rule").size_full().overflow_hidden()
-        .on_size_change((size, cx) => {
-          const tiles = Math.ceil(size.width / width);
-          if (tiles !== this.tiles) { this.tiles = tiles; cx.notify(); }
-        })
-        .children(Array.from({ length: this.tiles ?? 7 }, () =>
-          image(`${ART}/line-filler.jpg`).w(width).h(11).flex_none()));
-    }
+    if (role === "line-filler" || role === "sidebar-divider") return this.illuminatedRule(role === "sidebar-divider");
     if (role === "miniature") {
-      return h_flex().size_full().px(10).items_center().justify_center().overflow_hidden()
-        .child(image(`${ART}/shepherd.jpg`).w_full().h_full());
+      const width = this.miniatureWidth ?? sidebarArtWidth(layout()?.children?.find(node => node.id === "sidebar")?.size?.px ?? 246);
+      const bottomGap = 12;
+      return v_flex().id("folio-miniature").size_full().items_center().justify_end().pb(bottomGap).overflow_hidden()
+        .on_size_change((size, cx) => {
+          if (size.width <= 0) return;
+          const zoom = settings().zoom || 1;
+          const artWidth = sidebarArtWidth(Math.round(size.width / zoom));
+          const height = Math.ceil(artWidth / 3) + bottomGap;
+          if (Math.abs(size.height / zoom - height) > 1) run("layout.resize", { id: "pastoral-miniature", px: height });
+          if (artWidth !== this.miniatureWidth) { this.miniatureWidth = artWidth; cx.notify(); }
+        })
+        .child(image(`${ART}/shepherd.jpg`).w(width).h(width / 3).flex_none());
     }
     if (role === "margin") return v_flex().size_full().items_center().justify_center()
       .child(image(`${ART}/fore-edge.png`).size_full());

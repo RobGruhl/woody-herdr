@@ -79,6 +79,15 @@
       }
     },
     {
+      "id": "illuminated-divider",
+      "type": "block",
+      "size": { "px": 11 },
+      "content": {
+        "mod": "illuminated-folio",
+        "props": { "role": "sidebar-divider" }
+      }
+    },
+    {
       "id": "work",
       "type": "column",
       "children": [
@@ -238,12 +247,7 @@
     14
   ],
   "terminal_opacity": 0,
-  "divider": {
-    "width": 8,
-    "color": "#c5ad88",
-    "hover": "#ae8450",
-    "active": "accent"
-  },
+  "resizable": false,
   "titlebar": "none",
   "traffic_lights": [
     12,
