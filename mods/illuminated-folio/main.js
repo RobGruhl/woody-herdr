@@ -2,7 +2,7 @@
 // The painted borders occupy layout blocks of their own, outside the terminals.
 import { View, div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { closeOverlay, layout, nextCommand, openOverlay, props, run, shared, setShared, spaces, theme, window } from "herdr";
+import { closeOverlay, layout, nextCommand, openOverlay, props, run, settings, shared, setShared, spaces, theme, window } from "herdr";
 
 const ART = "mods/illuminated-folio/art";
 const INK = "mods/paper-pane/ink";
@@ -91,22 +91,41 @@ export default class IlluminatedFolio extends View {
   brand() {
     const t = theme();
     const sidebar = layout()?.children?.find(node => node.id === "sidebar");
-    const width = sidebar?.size?.px ?? 246;
+    const width = this.brandWidth ?? sidebar?.size?.px ?? 246;
     const narrow = width < 160;
     const mac = window()?.platform === "macos";
+    const topInset = narrow && mac && !window()?.fullscreen ? 19 : 0;
+    // "erdr" in Luminari is 1.91 em wide. Fit it and the square initial between 12px margins.
+    const typeRatio = 33 / 43;
+    const initialSize = w => w < 160 ? Math.max(24, Math.round(w * 43 / 246))
+      : Math.floor((w - 24) / (1 + 1.91 * typeRatio));
+    const side = initialSize(width);
+    const initial = image(`${ART}/${narrow ? "initial-h.png" : "initial-h-large.jpg"}`).size(side).flex_none();
     const toggle = () => {
-      if (!narrow) setShared("sidebar.width", width);
+      if (!narrow) setShared("sidebar.width", sidebar?.size?.px ?? width);
       setShared("sidebar.collapsed", !narrow);
       run("layout.resize", { id: "sidebar", px: narrow ? shared("sidebar.width") ?? 246 : mac ? 76 : 48 });
     };
-    return h_flex().size_full().items_center().px(narrow ? 4 : 12).overflow_hidden()
-      .when(mac && !window()?.fullscreen, el => el.pt(19))
-      .when(narrow, el => el.justify_center())
+    return v_flex().id("folio-brand").size_full().px(narrow ? 4 : 12).pt(topInset).overflow_hidden()
+      .on_size_change((size, cx) => {
+        if (size.width <= 0) return;
+        const zoom = settings().zoom || 1;
+        const w = Math.round(size.width / zoom);
+        const height = w < 160 ? 68 : 26 + Math.ceil(initialSize(w) * 1.05) + 10;
+        if (Math.abs(size.height / zoom - height) > 1) run("layout.resize", { id: "brand", px: height });
+        if (w !== this.brandWidth) { this.brandWidth = w; cx.notify(); }
+      })
+      .when(narrow, el => el.items_center().justify_center().child(h_flex().id("folio-rail").items_center()
+        .cursor_pointer().tooltip("Expand sidebar").on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+        .on_click(toggle).child(initial)))
       .when(!narrow, el => el
-        .child(image(`${ART}/initial-h.png`).size(43).flex_none())
-        .child(div().flex_1().font_family("Luminari").text_size(33).text_color(t.foreground).child("erdr"))
-        .child(button("folio-search", "search", "Search workspace", () => run("mod.open", { name: "picker" }))))
-      .child(button("folio-rail", "sidebar", narrow ? "Expand sidebar" : "Collapse sidebar", toggle));
+        .child(h_flex().h(26).flex_none().justify_end().items_center()
+          .child(button("folio-search", "search", "Search workspace", () => run("mod.open", { name: "picker" })))
+          .child(button("folio-rail", "sidebar", "Collapse sidebar", toggle)))
+        .child(h_flex().flex_1().min_h(0).pb(6).items_center().justify_center()
+          .child(initial)
+          .child(div().flex_none().font_family("Luminari").text_size(Math.floor(side * typeRatio))
+            .text_color(t.foreground).child("erdr"))));
   }
 
   runningTitle() {

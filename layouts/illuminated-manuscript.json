@@ -79,28 +79,6 @@
       }
     },
     {
-      "id": "binding-fold",
-      "type": "block",
-      "size": {
-        "px": 12
-      },
-      "min": 12,
-      "max": 12,
-      "background": {
-        "gradient": [
-          "#baa180",
-          "#f1e2c8"
-        ],
-        "angle": 90
-      },
-      "content": {
-        "mod": "illuminated-folio",
-        "props": {
-          "role": "gutter"
-        }
-      }
-    },
-    {
       "id": "work",
       "type": "column",
       "children": [
@@ -261,8 +239,10 @@
   ],
   "terminal_opacity": 0,
   "divider": {
-    "width": 1,
-    "color": "border"
+    "width": 8,
+    "color": "#c5ad88",
+    "hover": "#ae8450",
+    "active": "accent"
   },
   "titlebar": "none",
   "traffic_lights": [
