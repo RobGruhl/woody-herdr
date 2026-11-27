@@ -205,8 +205,13 @@ export default class IlluminatedFolio extends View {
   }
 
   illuminatedRule(vertical) {
-    const length = 190;
     const breadth = 11;
+    // Both orientations use the same 1100 × 64 painting. At 138 and 1066
+    // the penwork meets at the same phase, three repeats apart.
+    const scale = breadth / 64;
+    const repeat = (1066 - 138) * scale;
+    const offset = -138 * scale;
+    const paintedLength = 1100 * scale;
     const strip = vertical ? v_flex() : h_flex();
     const file = vertical ? "line-filler-vertical.jpg" : "line-filler.jpg";
     if (vertical) {
@@ -232,11 +237,14 @@ export default class IlluminatedFolio extends View {
     return strip.id(vertical ? "illuminated-divider" : "gilded-rule").size_full().overflow_hidden()
       .on_size_change((size, cx) => {
         const span = vertical ? size.height : size.width;
-        const tiles = Math.ceil(span / ((settings().zoom || 1) * length));
+        const tiles = Math.ceil(span / ((settings().zoom || 1) * repeat));
         if (tiles !== this.tiles) { this.tiles = tiles; cx.notify(); }
       })
-      .children(Array.from({ length: this.tiles ?? 7 }, () => image(`${ART}/${file}`)
-        .w(vertical ? breadth : length).h(vertical ? length : breadth).flex_none()));
+      .children(Array.from({ length: this.tiles ?? 7 }, () => div().relative().flex_none().overflow_hidden()
+        .w(vertical ? breadth : repeat).h(vertical ? repeat : breadth)
+        // Extra room across the band keeps fractional zoom from letterboxing each image.
+        .child(image(`${ART}/${file}`).absolute().left(vertical ? -1 : offset).top(vertical ? offset : -1)
+          .w(vertical ? breadth + 2 : paintedLength).h(vertical ? paintedLength : breadth + 2))));
   }
 
   render() {
