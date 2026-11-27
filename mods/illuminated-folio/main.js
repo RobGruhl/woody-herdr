@@ -16,6 +16,7 @@ const stockImage = stock => `${ART}/${stock.file}.jpg`;
 const activeStock = () => STOCKS.find(stock => stockImage(stock) === layout()?.background?.image);
 const MENU_WIDTH = 268;
 const ROW_HEIGHT = 50;
+const UI_FONTS = ["Luminari", "Baskerville", "Berkeley Mono"];
 const OMNIBERK = "Berkeley Mono omniberk";
 // These are the weight classes embedded in the compiled OTFs.
 const OMNI_INKS = [
@@ -67,7 +68,7 @@ export default class IlluminatedFolio extends View {
 
   openStocks(bounds) {
     openOverlay({ mod: "illuminated-folio", kind: "popup", props: { role: "stock-menu" },
-      width: MENU_WIDTH, height: 68 + ROW_HEIGHT * STOCKS.length + INK_ROW_HEIGHT * (fonts().includes(OMNIBERK) ? 6 : 1),
+      width: MENU_WIDTH, height: 96 + ROW_HEIGHT * STOCKS.length + INK_ROW_HEIGHT * (UI_FONTS.length + (fonts().includes(OMNIBERK) ? 3 : 1)),
       ...(bounds ? { at: { x: Math.max(4, bounds.x + bounds.width - MENU_WIDTH), y: bounds.y + bounds.height + 3 } } : {}) });
   }
 
@@ -102,7 +103,8 @@ export default class IlluminatedFolio extends View {
     const t = theme();
     const selected = activeStock();
     const root = layout();
-    const available = fonts().includes(OMNIBERK);
+    const installed = new Set(fonts());
+    const available = installed.has(OMNIBERK);
     return v_flex().id("folio-stock-menu").size_full().bg(t.popover).p(5).overflow_y_scroll()
       .track_focus(this.handle).on_key_down(e => {
         if (/^[1-4]$/.test(e.key)) this.selectStock(STOCKS[Number(e.key) - 1]);
@@ -117,6 +119,16 @@ export default class IlluminatedFolio extends View {
           .child(div().text_size(15).text_color(t.foreground).child(stock.name))
           .child(div().text_size(12).text_color(t.muted).child(stock.grain)))
         .child(div().text_size(13).text_color(t.accent).child(selected === stock ? "✓" : String(i + 1)))))
+      .child(div().px(8).py(4).border_t(1).border_color(t.border).text_size(15).text_color(t.accent).child("Interface typeface"))
+      .children(UI_FONTS.map(family => h_flex().id(`folio-ui-${family}`).h(INK_ROW_HEIGHT).flex_none()
+        .px(8).items_center().text_color(installed.has(family) ? t.foreground : t.muted)
+        .when(installed.has(family), el => el.cursor_pointer().hover(row => row.bg(t.hover)).on_click(() => {
+          const current = layout();
+          closeOverlay(props().overlay);
+          if (current && current.ui_font !== family) run("layout.set", { layout: { ...current, ui_font: family } });
+        }))
+        .child(div().flex_1().font_family(family).text_size(16).child(family))
+        .child(div().text_size(13).text_color(t.muted).child(!installed.has(family) ? "Uninstalled" : root?.ui_font === family ? "✓" : ""))))
       .child(div().px(8).py(4).border_t(1).border_color(t.border).text_size(15).text_color(t.accent).child("Terminal ink weight"))
       .when(!available, el => el.child(div().px(8).py(4).text_size(13).text_color(t.muted).child("Install Berkeley Mono omniberk to select a weight.")))
       .children((available ? OMNI_INKS : []).map((ink, i) => h_flex().id(`folio-ink-${ink.weight}`).h(INK_ROW_HEIGHT).flex_none()
