@@ -52,6 +52,29 @@ To use the sounds, add this to `~/.config/herdr-app/settings.json` (it applies i
 
 `art/make-desk-art.py` redraws the marks, the stamp and the tape (it needs ImageMagick: `brew install imagemagick`), `art/make-ink-icons.py` re-cuts the icons from `art/ink-icons/ink-icons-sheet.png` (ImageMagick and potrace: `brew install potrace`), and `sounds/make-sounds.sh` remakes the sounds (ffmpeg).
 
+## Illuminated Manuscript
+
+![Herdr displaying the illuminated manuscript layout](layouts/illuminated-manuscript.png)
+
+The sidebar opens with a gilded **H** and closes with a shepherd watching his flock. Across the binding fold, the active space becomes the running title. The red folio number follows the tab’s position. A goldfinch sits among the acanthus leaves in the outer margin, clear of the terminal columns. Open **Paper** next to the folio number to choose Pumiced vellum, Hair-side parchment, Laid rag paper, or the original vellum. Click a swatch or press 1–4 with the menu open. The choice is saved with the layout in that Herdr home. Pumiced vellum is the default. All four surfaces keep your terminal font. [Research, color samples and GPT Image prompts](art/illuminated-manuscript-prompts.md#writing-surfaces)
+
+Select it from Herdr’s layout picker or run:
+
+```sh
+herdr-app do layout.switch --name illuminated-manuscript
+```
+
+For an existing Woody Herdr installation, copy the new mod, theme and layout from this checkout. Set `HERDR_APP_HOME` to target a second window.
+
+```sh
+folio_home="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
+mkdir -p "$folio_home/mods/illuminated-folio"
+cp mods/illuminated-folio/mod.json "$folio_home/mods/illuminated-folio/"
+cp -R mods/illuminated-folio/main.js mods/illuminated-folio/art "$folio_home/mods/illuminated-folio/"
+cp themes/illuminated-manuscript.json "$folio_home/themes/"
+cp layouts/illuminated-manuscript.{png,json} "$folio_home/layouts/"
+```
+
 ## Install
 
 These steps start from a Mac with none of it installed. Herdr's macOS builds need Apple Silicon. Skip any step you've already done.
@@ -89,7 +112,7 @@ These steps start from a Mac with none of it installed. Herdr's macOS builds nee
    ./install.sh
    ```
 
-   The script copies the two layouts, the ten mods, the themes, the images and the sounds into Herdr's home, installs the Claude launcher, the pane shell wrapper and the second-window launcher into `~/.local/bin` and the parchment theme into `~/.claude/themes`, adds `programs.json` so Herdr's + menu starts Claude Code through the launcher, writes `~/.config/herdr-core/config.toml` so new terminals start through the wrapper, and switches the window to the `paper-grain` layout. It never overwrites: if any file it would write already exists, it stops and lists them. At the end it says if `~/.local/bin` isn't on your PATH or Claude Code isn't installed. `ctrl-shift-l` cycles back to your previous layout.
+   The script copies the layouts, mods, the themes, the images and the sounds into Herdr's home, installs the Claude launcher, the pane shell wrapper and the second-window launcher into `~/.local/bin` and the parchment theme into `~/.claude/themes`, adds `programs.json` so Herdr's + menu starts Claude Code through the launcher, writes `~/.config/herdr-core/config.toml` so new terminals start through the wrapper, and switches the window to the `paper-grain` layout. It never overwrites: if any file it would write already exists, it stops and lists them. At the end it says if `~/.local/bin` isn't on your PATH or Claude Code isn't installed. `ctrl-shift-l` cycles back to your previous layout.
 
 6. **Settings.** Open `~/.config/herdr-app/settings.json` (Herdr creates it) and add these, keeping your other keys:
 
@@ -117,7 +140,7 @@ Pull, then copy what changed over Herdr's copies; `install.sh` won't overwrite, 
 H=~/.config/herdr-app
 for m in mods/*/; do mkdir -p "$H/$m"; cp "$m"mod.json "$H/$m"; cp -R "$m"* "$H/$m"; done   # mod.json first, as install.sh does
 cp themes/*.json "$H/themes/"; cp backgrounds/* "$H/backgrounds/"
-cp layouts/paper-grain.json layouts/paper-grain.png layouts/paper-desk.json layouts/paper-desk.png "$H/layouts/"
+cp layouts/illuminated-manuscript.json layouts/illuminated-manuscript.png layouts/paper-grain.json layouts/paper-grain.png layouts/paper-desk.json layouts/paper-desk.png "$H/layouts/"
 mkdir -p "$H/sounds"; cp sounds/*.mp3 "$H/sounds/"
 cp bin/claude-herdr-app bin/herdr-shell bin/herdr-app-2 ~/.local/bin/; cp claude/themes/parchment.json ~/.claude/themes/
 ```

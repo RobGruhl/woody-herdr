@@ -2,8 +2,8 @@
 #
 # install.sh — add the woody-herdr look to the Herdr desktop app.
 #
-# Copies the paper-grain and paper-desk layouts, their ten mods, three themes,
-# the background images and two alert sounds into Herdr's home
+# Copies the bundled layouts, mods, themes,
+# the background images and alert sounds into Herdr's home
 # (~/.config/herdr-app, or $HERDR_APP_HOME), installs the Claude launcher and
 # the pane shell wrapper into ~/.local/bin, then switches the window to
 # paper-grain. The Claude Code
@@ -38,8 +38,9 @@ if [ -z "$app" ]; then
   exit 1
 fi
 
-mods=(paper-sync paper-texture appearance-toggle clawdr-chrome paper-agents paper-pane paper-files paper-changes paper-tabs paper-status)
-targets=(layouts/paper-grain.json layouts/paper-grain.png layouts/paper-desk.json layouts/paper-desk.png
+mods=(illuminated-folio paper-sync paper-texture appearance-toggle clawdr-chrome paper-agents paper-pane paper-files paper-changes paper-tabs paper-status)
+targets=(layouts/illuminated-manuscript.json layouts/illuminated-manuscript.png themes/illuminated-manuscript.json
+         layouts/paper-grain.json layouts/paper-grain.png layouts/paper-desk.json layouts/paper-desk.png
          themes/walnut-parchment.json themes/gruvbox-light.json themes/gruvbox-light-steel.json
          sounds/desk-bell.mp3 sounds/wood-knock.mp3)
 for mod in "${mods[@]}"; do targets+=("mods/$mod"); done
@@ -73,8 +74,8 @@ for mod in "${mods[@]}"; do
 done
 
 # The layouts last, once everything they use is in place.
-cp "$src/layouts/paper-grain.png" "$src/layouts/paper-desk.png" "$home/layouts/"
-cp "$src/layouts/paper-grain.json" "$src/layouts/paper-desk.json" "$home/layouts/"
+cp "$src/layouts/illuminated-manuscript.png" "$src/layouts/paper-grain.png" "$src/layouts/paper-desk.png" "$home/layouts/"
+cp "$src/layouts/illuminated-manuscript.json" "$src/layouts/paper-grain.json" "$src/layouts/paper-desk.json" "$home/layouts/"
 
 mkdir -p "$bin"
 install -m 755 "$src/bin/claude-herdr-app" "$bin/claude-herdr-app"
@@ -152,8 +153,9 @@ to follow macOS). Restart Claude Code sessions after switching so they pick up
 matching colours. Paper texture: the dropdown just left of the sun/moon
 button. ctrl-shift-l switches back to your previous layout.
 
-The paper-and-ink version is installed too. To switch to it:
+Other installed layouts can be selected with these commands.
 
+  herdr-app do layout.switch --name illuminated-manuscript
   herdr-app do layout.switch --name paper-desk
 
 Its two alert sounds are in $home/sounds; to use them, add to settings.json:

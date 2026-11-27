@@ -25,3 +25,5 @@ The twenty-four icons in `mods/paper-pane/ink/` were painted by OpenAI's gpt-ima
 `mods/clawdr-chrome/clawd-ram-gpt.svg` is Clawd, the Claude Code icon Herdr ships at `~/.config/herdr-app/icons/claude.svg`, with ram horns. `art/make-clawd-target.py` redraws the icon on its pixel grid. gpt-image-2 added the horns (`art/clawd-ram-gpt.png`), and `art/sample-clawd-grid.py` sampled that picture back onto the grid.
 
 The terminal colours use the Gruvbox palette by Pavel Pertsev, taken from Ghostty's bundled Gruvbox Light theme.
+
+The illuminated-manuscript layout derives from the paper-grain layout above. Its gilded initial, vellum, floral margins and shepherd miniature are original GPT Image artwork, created for this project.

@@ -1,0 +1,278 @@
+{
+  "id": "root",
+  "cloned_from": {
+    "name": "main",
+    "version": "0.1.9"
+  },
+  "type": "row",
+  "children": [
+    {
+      "id": "sidebar",
+      "type": "column",
+      "children": [
+        {
+          "id": "brand",
+          "type": "block",
+          "content": {
+            "mod": "illuminated-folio"
+          },
+          "size": {
+            "px": 68
+          },
+          "window_drag": true
+        },
+        {
+          "id": "sidebar-lists",
+          "type": "column",
+          "children": [
+            {
+              "id": "agents",
+              "type": "block",
+              "content": {
+                "mod": "paper-agents"
+              },
+              "size": {
+                "weight": 1
+              },
+              "min": 90
+            }
+          ]
+        },
+        {
+          "id": "pastoral-miniature",
+          "type": "block",
+          "content": {
+            "mod": "illuminated-folio",
+            "props": {
+              "role": "miniature"
+            }
+          },
+          "size": {
+            "px": 80
+          }
+        },
+        {
+          "id": "sidebar-footer",
+          "type": "block",
+          "content": {
+            "mod": "clawdr-chrome",
+            "props": {
+              "footer": true,
+              "painted": true
+            }
+          },
+          "size": {
+            "px": 65
+          }
+        }
+      ],
+      "size": {
+        "px": 246
+      },
+      "min": 44,
+      "max": 480,
+      "background": "chrome",
+      "resizable": false,
+      "border": {
+        "width": 1,
+        "color": "border"
+      }
+    },
+    {
+      "id": "binding-fold",
+      "type": "block",
+      "size": {
+        "px": 12
+      },
+      "min": 12,
+      "max": 12,
+      "background": {
+        "gradient": [
+          "#baa180",
+          "#f1e2c8"
+        ],
+        "angle": 90
+      },
+      "content": {
+        "mod": "illuminated-folio",
+        "props": {
+          "role": "gutter"
+        }
+      }
+    },
+    {
+      "id": "work",
+      "type": "column",
+      "children": [
+        {
+          "id": "running-head",
+          "type": "block",
+          "content": {
+            "mod": "illuminated-folio",
+            "props": {
+              "role": "running-title"
+            }
+          },
+          "size": {
+            "px": 62
+          },
+          "window_drag": true
+        },
+        {
+          "id": "tabs",
+          "type": "block",
+          "content": {
+            "mod": "paper-tabs",
+            "props": {
+              "plain": true
+            }
+          },
+          "size": {
+            "px": 34
+          },
+          "window_drag": true
+        },
+        {
+          "id": "gilded-rule",
+          "type": "block",
+          "size": {
+            "px": 11
+          },
+          "content": {
+            "mod": "illuminated-folio",
+            "props": {
+              "role": "line-filler"
+            }
+          }
+        },
+        {
+          "id": "work-body",
+          "type": "row",
+          "children": [
+            {
+              "id": "main",
+              "type": "block",
+              "content": {
+                "tab": "active",
+                "pane": {
+                  "header": {
+                    "content": {
+                      "mod": "paper-pane"
+                    },
+                    "reveal": "always",
+                    "height": 27,
+                    "position": "top"
+                  },
+                  "background": {
+                    "image": "mods/illuminated-folio/art/pumiced-vellum.jpg",
+                    "fit": "cover"
+                  },
+                  "border": {
+                    "width": 1,
+                    "color": "border"
+                  },
+                  "focus": {
+                    "width": 1,
+                    "color": "accent"
+                  },
+                  "radius": 0,
+                  "gap": 8,
+                  "lone": true
+                }
+              }
+            },
+            {
+              "id": "panel",
+              "type": "column",
+              "children": [
+                {
+                  "id": "panel-body",
+                  "type": "stack",
+                  "children": [
+                    {
+                      "id": "files",
+                      "type": "block",
+                      "content": {
+                        "mod": "paper-files"
+                      }
+                    },
+                    {
+                      "id": "changes",
+                      "type": "block",
+                      "content": {
+                        "mod": "paper-changes"
+                      }
+                    }
+                  ],
+                  "active": "files"
+                }
+              ],
+              "size": {
+                "px": 368
+              },
+              "min": 280,
+              "max": 900,
+              "hidden": true
+            },
+            {
+              "id": "outer-margin",
+              "type": "block",
+              "content": {
+                "mod": "illuminated-folio",
+                "props": {
+                  "role": "margin"
+                }
+              },
+              "size": {
+                "px": 70
+              },
+              "min": 70,
+              "max": 70
+            }
+          ],
+          "padding": [
+            5,
+            6
+          ],
+          "gap": 5,
+          "resizable": true
+        },
+        {
+          "id": "status",
+          "type": "block",
+          "content": {
+            "mod": "paper-status"
+          },
+          "size": {
+            "px": 27
+          }
+        }
+      ],
+      "resizable": false
+    }
+  ],
+  "background": {
+    "image": "mods/illuminated-folio/art/pumiced-vellum.jpg",
+    "fit": "cover"
+  },
+  "terminal_padding": [
+    12,
+    14
+  ],
+  "terminal_opacity": 0,
+  "divider": {
+    "width": 1,
+    "color": "border"
+  },
+  "titlebar": "none",
+  "traffic_lights": [
+    12,
+    9
+  ],
+  "preview": "layouts/illuminated-manuscript.png",
+  "theme": "illuminated-manuscript",
+  "colors": {
+    "background": "#efe3c7"
+  },
+  "ui_font": "Baskerville"
+}
