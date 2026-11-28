@@ -6,6 +6,9 @@ import { closeOverlay, fonts, layout, nextCommand, openOverlay, props, run, sett
 
 const ART = "mods/illuminated-folio/art";
 const INK = "mods/paper-pane/ink";
+const INITIALS = ["initial-h-large.jpg", "initial-h-ivy.jpg", "initial-h-penwork.jpg", "initial-h-goldfinch.jpg"];
+const INITIAL_KEY = "illuminated-folio.initial";
+const FRAME_KEY = "illuminated-folio.previous-frame";
 const STOCKS = [
   { file: "pumiced-vellum", name: "Pumiced vellum", grain: "Pale ivory · fine pumice tooth", color: "#efe3c7" },
   { file: "hair-side", name: "Hair-side parchment", grain: "Warm buff · fine follicle clusters", color: "#dfcaa9" },
@@ -27,6 +30,7 @@ const OMNI_INKS = [
 const INK_ROW_HEIGHT = 34;
 const terminalBlock = root => root?.children?.find(node => node.id === "work")
   ?.children?.find(node => node.id === "work-body")?.children?.find(node => node.id === "main");
+const hasFrame = pane => Boolean(pane?.header || pane?.border?.width || pane?.focus?.width);
 
 // Both sidebar illustrations use the same margins. In the rail, the H stands alone.
 const sidebarArtWidth = w => w < 160 ? Math.max(24, Math.round(w * 43 / 246))
@@ -99,6 +103,30 @@ export default class IlluminatedFolio extends View {
     run("layout.set", { layout: root });
   }
 
+  toggleFrame() {
+    const root = layout();
+    const pane = terminalBlock(root)?.content?.pane;
+    closeOverlay(props().overlay);
+    if (!pane) return;
+    if (hasFrame(pane)) {
+      const { header, border, focus } = pane;
+      setShared(FRAME_KEY, { header, border, focus });
+      delete pane.header;
+      pane.border = { width: 0, color: "border" };
+      pane.focus = { width: 0, color: "accent" };
+    } else {
+      const saved = shared(FRAME_KEY) ?? {
+        header: { content: { mod: "paper-pane" }, height: 27, position: "top", reveal: "always" },
+        border: { width: 1, color: "border" }, focus: { width: 1, color: "accent" },
+      };
+      for (const key of ["header", "border", "focus"]) {
+        if (saved[key]) pane[key] = saved[key];
+        else delete pane[key];
+      }
+    }
+    run("layout.set", { layout: root });
+  }
+
   stockMenu() {
     const t = theme();
     const selected = activeStock();
@@ -119,6 +147,11 @@ export default class IlluminatedFolio extends View {
           .child(div().text_size(15).text_color(t.foreground).child(stock.name))
           .child(div().text_size(12).text_color(t.muted).child(stock.grain)))
         .child(div().text_size(13).text_color(t.accent).child(selected === stock ? "✓" : String(i + 1)))))
+      .child(h_flex().id("folio-terminal-frame").h(INK_ROW_HEIGHT).flex_none().px(8).items_center()
+        .border_t(1).border_color(t.border).cursor_pointer().hover(el => el.bg(t.hover))
+        .on_click(() => this.toggleFrame())
+        .child(div().flex_1().text_size(15).text_color(t.foreground).child("Terminal border & header"))
+        .child(div().text_size(13).text_color(t.accent).child(hasFrame(terminalBlock(root)?.content?.pane) ? "On" : "Off")))
       .child(div().px(8).py(4).border_t(1).border_color(t.border).text_size(15).text_color(t.accent).child("Interface typeface"))
       .children(UI_FONTS.map(family => h_flex().id(`folio-ui-${family}`).h(INK_ROW_HEIGHT).flex_none()
         .px(8).items_center().text_color(installed.has(family) ? t.foreground : t.muted)
@@ -152,7 +185,9 @@ export default class IlluminatedFolio extends View {
     const initialSize = w => w < 160 ? sidebarArtWidth(w)
       : Math.floor(sidebarArtWidth(w) / (1 + 1.91 * typeRatio));
     const side = initialSize(width);
-    const initial = image(`${ART}/${narrow ? "initial-h.png" : "initial-h-large.jpg"}`).size(side).flex_none();
+    const index = Math.max(0, INITIALS.indexOf(shared(INITIAL_KEY)));
+    const file = narrow && index === 0 ? "initial-h.png" : INITIALS[index];
+    const initial = image(`${ART}/${file}`).size(side).flex_none();
     const toggle = () => {
       if (!narrow) setShared("sidebar.width", sidebar?.size?.px ?? width);
       setShared("sidebar.collapsed", !narrow);
@@ -175,7 +210,9 @@ export default class IlluminatedFolio extends View {
           .child(button("folio-search", "search", "Search workspace", () => run("mod.open", { name: "picker" })))
           .child(button("folio-rail", "sidebar", "Collapse sidebar", toggle)))
         .child(h_flex().flex_1().min_h(0).pb(6).items_center().justify_center()
-          .child(initial)
+          .child(h_flex().id("folio-cycle-initial").size(side).flex_none().cursor_pointer()
+            .tooltip("Change illuminated initial").on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+            .on_click(() => setShared(INITIAL_KEY, INITIALS[(index + 1) % INITIALS.length])).child(initial))
           .child(div().flex_none().font_family("Luminari").text_size(Math.floor(side * typeRatio))
             .text_color(t.foreground).child("erdr"))));
   }
