@@ -8,6 +8,15 @@ const ART = "mods/illuminated-folio/art";
 const INK = "mods/paper-pane/ink";
 const INITIALS = ["initial-h-large.jpg", "initial-h-ivy.jpg", "initial-h-penwork.jpg", "initial-h-goldfinch.jpg"];
 const INITIAL_KEY = "illuminated-folio.initial";
+const MINIATURE_KEY = "illuminated-folio.miniature";
+const MINIATURES = [
+  ["shepherd", "The shepherd"], ["astrolabe", "The astronomer"], ["loom", "The rose weavers"],
+  ["bees", "The beekeeper"], ["courier", "The winter relay"], ["chess", "The chess players"],
+  ["dyer", "The river dyers"], ["scriptorium", "The shuttered scriptorium"], ["stag", "The white stag"],
+  ["orchard", "The pear gardener"], ["harbour", "The spice harbour"],
+  ["refectory", "The silent refectory"], ["pack", "The muleteer's choice"], ["rings", "The brass turner"],
+  ["tally", "The two reckoners"], ["ribbons", "The ribbon merchants"], ["portraitist", "The illuminator's portrait"],
+];
 const FRAME_KEY = "illuminated-folio.previous-frame";
 const STOCKS = [
   { file: "pumiced-vellum", name: "Pumiced vellum", grain: "Pale ivory · fine pumice tooth", color: "#efe3c7" },
@@ -291,6 +300,9 @@ export default class IlluminatedFolio extends View {
     if (role === "line-filler" || role === "sidebar-divider") return this.illuminatedRule(role === "sidebar-divider");
     if (role === "miniature") {
       const width = this.miniatureWidth ?? sidebarArtWidth(layout()?.children?.find(node => node.id === "sidebar")?.size?.px ?? 246);
+      const selected = shared(MINIATURE_KEY);
+      const index = Math.max(0, MINIATURES.findIndex(([file]) => file === selected));
+      const [file, title] = MINIATURES[index];
       const bottomGap = 12;
       return v_flex().id("folio-miniature").size_full().items_center().justify_end().pb(bottomGap).overflow_hidden()
         .on_size_change((size, cx) => {
@@ -301,7 +313,10 @@ export default class IlluminatedFolio extends View {
           if (Math.abs(size.height / zoom - height) > 1) run("layout.resize", { id: "pastoral-miniature", px: height });
           if (artWidth !== this.miniatureWidth) { this.miniatureWidth = artWidth; cx.notify(); }
         })
-        .child(image(`${ART}/shepherd.jpg`).w(width).h(width / 3).flex_none());
+        .child(h_flex().id("folio-cycle-miniature").w(width).h(width / 3).flex_none().cursor_pointer()
+          .tooltip(`${title} · Click for next miniature`)
+          .on_click(() => setShared(MINIATURE_KEY, MINIATURES[(index + 1) % MINIATURES.length][0]))
+          .child(image(`${ART}/${file}.jpg`).size_full()));
     }
     if (role === "margin") return v_flex().size_full().items_center().justify_center()
       .child(image(`${ART}/fore-edge.png`).size_full());
