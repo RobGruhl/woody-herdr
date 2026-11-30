@@ -1,5 +1,6 @@
 {
   "programs": {
-    "claude": { "run": ["claude-herdr-app"] }
+    "claude": { "run": ["claude-herdr-app"] },
+    "antigravity": { "run": ["agy-herdr-app"] }
   }
 }

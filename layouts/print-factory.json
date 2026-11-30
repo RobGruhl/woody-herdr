@@ -1,0 +1,203 @@
+{
+  "id": "root",
+  "cloned_from": {
+    "name": "main",
+    "version": "0.1.9"
+  },
+  "type": "column",
+  "children": [
+    {
+      "id": "monitor-stage",
+      "type": "column",
+      "size": {
+        "weight": 1
+      },
+      "padding": [
+        10,
+        14
+      ],
+      "children": [
+        {
+          "id": "monitor-shell",
+          "type": "column",
+          "background": "#151a19",
+          "border": {
+            "width": 2,
+            "color": "#5e584c"
+          },
+          "radius": 12,
+          "shadow": "lg",
+          "resizable": false,
+          "children": [
+            {
+              "id": "monitor-top",
+              "type": "block",
+              "size": {
+                "px": 42
+              },
+              "window_drag": true,
+              "content": {
+                "mod": "pf-monitor",
+                "props": {
+                  "role": "top"
+                }
+              }
+            },
+            {
+              "id": "monitor-mid",
+              "type": "row",
+              "resizable": false,
+              "children": [
+                {
+                  "id": "bezel-left",
+                  "type": "block",
+                  "size": {
+                    "px": 16
+                  },
+                  "content": {
+                    "mod": "pf-monitor",
+                    "props": {
+                      "role": "left"
+                    }
+                  }
+                },
+                {
+                  "id": "screen-glass",
+                  "type": "row",
+                  "padding": 6,
+                  "gap": 6,
+                  "background": "#0b0f0e",
+                  "children": [
+                    {
+                      "id": "main",
+                      "type": "block",
+                      "content": {
+                        "tab": "active",
+                        "pane": {
+                          "header": {
+                            "content": {
+                              "mod": "pf-pane"
+                            },
+                            "reveal": "always",
+                            "height": 28,
+                            "position": "top"
+                          },
+                          "background": {
+                            "image": "backgrounds/pf-crt-screen.png",
+                            "fit": "cover"
+                          },
+                          "border": {
+                            "width": 1,
+                            "color": "border"
+                          },
+                          "focus": {
+                            "width": 1,
+                            "color": "accent"
+                          },
+                          "radius": 4,
+                          "gap": 6,
+                          "lone": true
+                        }
+                      }
+                    },
+                    {
+                      "id": "panel",
+                      "type": "column",
+                      "children": [
+                        {
+                          "id": "panel-body",
+                          "type": "stack",
+                          "children": [
+                            {
+                              "id": "files",
+                              "type": "block",
+                              "content": {
+                                "mod": "paper-files"
+                              }
+                            },
+                            {
+                              "id": "changes",
+                              "type": "block",
+                              "content": {
+                                "mod": "paper-changes"
+                              }
+                            }
+                          ],
+                          "active": "files"
+                        }
+                      ],
+                      "size": {
+                        "px": 360
+                      },
+                      "min": 260,
+                      "max": 820,
+                      "hidden": true
+                    }
+                  ]
+                },
+                {
+                  "id": "bezel-right",
+                  "type": "block",
+                  "size": {
+                    "px": 16
+                  },
+                  "content": {
+                    "mod": "pf-monitor",
+                    "props": {
+                      "role": "right"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "monitor-chin",
+              "type": "block",
+              "size": {
+                "px": 36
+              },
+              "content": {
+                "mod": "pf-monitor",
+                "props": {
+                  "role": "chin"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "factory-bench",
+      "type": "block",
+      "size": {
+        "px": 236
+      },
+      "min": 180,
+      "max": 340,
+      "content": {
+        "mod": "pf-factory"
+      }
+    }
+  ],
+  "background": {
+    "image": "backgrounds/pf-workshop-bg.png",
+    "fit": "cover"
+  },
+  "terminal_padding": [
+    14,
+    12
+  ],
+  "terminal_opacity": 0,
+  "divider": {
+    "width": 2,
+    "color": "#0e1114"
+  },
+  "titlebar": "none",
+  "traffic_lights": [
+    22,
+    24
+  ],
+  "preview": "layouts/print-factory.png",
+  "theme": "print-factory"
+}

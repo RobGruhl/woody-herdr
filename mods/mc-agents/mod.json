@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "Minecraft Agents",
+  "cloned_from": {
+    "name": "agents",
+    "version": "0.1.13"
+  }
+}

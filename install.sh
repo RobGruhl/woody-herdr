@@ -38,17 +38,25 @@ if [ -z "$app" ]; then
   exit 1
 fi
 
-mods=(illuminated-folio paper-sync paper-texture appearance-toggle clawdr-chrome paper-agents paper-pane paper-files paper-changes paper-tabs paper-status)
+mods=(illuminated-folio paper-sync paper-texture appearance-toggle clawdr-chrome paper-agents paper-pane paper-files paper-changes paper-tabs paper-status
+      mc-sync mc-texture mc-appearance mc-chrome mc-agents mc-pane mc-files mc-changes mc-tabs mc-status
+      pf-monitor pf-pane pf-factory)
 targets=(layouts/illuminated-manuscript.json layouts/illuminated-manuscript.png themes/illuminated-manuscript.json
          layouts/paper-grain.json layouts/paper-grain.png layouts/paper-desk.json layouts/paper-desk.png
+         layouts/minecraft-options.json layouts/minecraft-options.png
+         layouts/print-factory.json layouts/print-factory.png
          themes/walnut-parchment.json themes/gruvbox-light.json themes/gruvbox-light-steel.json
-         sounds/desk-bell.mp3 sounds/wood-knock.mp3)
+         themes/mc-options-dark.json themes/mc-options-light.json
+         themes/print-factory.json
+         sounds/desk-bell.mp3 sounds/wood-knock.mp3 sounds/mc-xp.mp3 sounds/mc-noteblock.mp3
+         sounds/pf-clack.mp3 sounds/pf-done.mp3 sounds/pf-alert.mp3)
 for mod in "${mods[@]}"; do targets+=("mods/$mod"); done
 for f in "$src"/backgrounds/*; do targets+=("backgrounds/$(basename "$f")"); done
 
 taken=()
 for t in "${targets[@]}"; do [ -e "$home/$t" ] && taken+=("$home/$t"); done
 [ -e "$bin/claude-herdr-app" ] && taken+=("$bin/claude-herdr-app")
+[ -e "$bin/agy-herdr-app" ] && taken+=("$bin/agy-herdr-app")
 [ -e "$bin/herdr-shell" ] && taken+=("$bin/herdr-shell")
 [ -e "$bin/herdr-app-2" ] && taken+=("$bin/herdr-app-2")
 [ -e "$claude_themes/parchment.json" ] && taken+=("$claude_themes/parchment.json")
@@ -74,23 +82,25 @@ for mod in "${mods[@]}"; do
 done
 
 # The layouts last, once everything they use is in place.
-cp "$src/layouts/illuminated-manuscript.png" "$src/layouts/paper-grain.png" "$src/layouts/paper-desk.png" "$home/layouts/"
-cp "$src/layouts/illuminated-manuscript.json" "$src/layouts/paper-grain.json" "$src/layouts/paper-desk.json" "$home/layouts/"
+cp "$src/layouts/illuminated-manuscript.png" "$src/layouts/paper-grain.png" "$src/layouts/paper-desk.png" "$src/layouts/minecraft-options.png" "$src/layouts/print-factory.png" "$home/layouts/"
+cp "$src/layouts/illuminated-manuscript.json" "$src/layouts/paper-grain.json" "$src/layouts/paper-desk.json" "$src/layouts/minecraft-options.json" "$src/layouts/print-factory.json" "$home/layouts/"
 
 mkdir -p "$bin"
 install -m 755 "$src/bin/claude-herdr-app" "$bin/claude-herdr-app"
+install -m 755 "$src/bin/agy-herdr-app" "$bin/agy-herdr-app"
 install -m 755 "$src/bin/herdr-shell" "$bin/herdr-shell"
 install -m 755 "$src/bin/herdr-app-2" "$bin/herdr-app-2"
 mkdir -p "$claude_themes"
 cp "$src/claude/themes/parchment.json" "$claude_themes/"
 
 if [ -e "$home/programs.json" ]; then
-  programs="programs.json exists, so it was left alone. To start Claude Code with the launcher from
-Herdr's + menu, add this inside its \"programs\":
-    \"claude\": { \"run\": [\"claude-herdr-app\"] }"
+  programs="programs.json exists, so it was left alone. To start Claude Code and Antigravity with the launchers from
+Herdr's + menu, add these inside its \"programs\":
+    \"claude\": { \"run\": [\"claude-herdr-app\"] },
+    \"antigravity\": { \"run\": [\"agy-herdr-app\"] }"
 else
   cp "$src/programs.json" "$home/programs.json"
-  programs="programs.json added: Herdr's + menu now starts Claude Code with claude-herdr-app."
+  programs="programs.json added: Herdr's + menu now starts Claude Code with claude-herdr-app and Antigravity with agy-herdr-app."
 fi
 
 # herdr-core starts every new terminal with its configured shell. The wrapper
@@ -157,8 +167,12 @@ Other installed layouts can be selected with these commands.
 
   herdr-app do layout.switch --name illuminated-manuscript
   herdr-app do layout.switch --name paper-desk
+  herdr-app do layout.switch --name minecraft-options
+  herdr-app do layout.switch --name print-factory
 
-Its two alert sounds are in $home/sounds; to use them, add to settings.json:
+Alert sounds are in $home/sounds; to use them, add to settings.json:
 
   "sounds": { "enabled": true, "blocked": "sounds/desk-bell.mp3", "done": "sounds/wood-knock.mp3" }
+  "sounds": { "enabled": true, "blocked": "sounds/mc-noteblock.mp3", "done": "sounds/mc-xp.mp3" }
+  "sounds": { "enabled": true, "blocked": "sounds/pf-alert.mp3", "done": "sounds/pf-done.mp3" }
 EOF

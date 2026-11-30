@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "CRT Pane Header",
+  "cloned_from": {
+    "name": "pane",
+    "version": "0.1.12"
+  }
+}
