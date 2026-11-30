@@ -175,7 +175,7 @@ Pull, then copy what changed over Herdr's copies; `install.sh` won't overwrite, 
 H=~/.config/herdr-app
 for m in mods/*/; do mkdir -p "$H/$m"; cp "$m"mod.json "$H/$m"; cp -R "$m"* "$H/$m"; done   # mod.json first, as install.sh does
 cp themes/*.json "$H/themes/"; cp backgrounds/* "$H/backgrounds/"
-cp layouts/illuminated-manuscript.json layouts/illuminated-manuscript.png layouts/paper-grain.json layouts/paper-grain.png layouts/paper-desk.json layouts/paper-desk.png layouts/minecraft-options.json layouts/minecraft-options.png "$H/layouts/"
+cp layouts/illuminated-manuscript.json layouts/illuminated-manuscript.png layouts/paper-grain.json layouts/paper-grain.png layouts/paper-desk.json layouts/paper-desk.png layouts/minecraft-options.json layouts/minecraft-options.png layouts/print-factory.json layouts/print-factory.png "$H/layouts/"
 mkdir -p "$H/sounds"; cp sounds/*.mp3 "$H/sounds/"
 cp bin/claude-herdr-app bin/agy-herdr-app bin/herdr-shell bin/herdr-app-2 ~/.local/bin/; cp claude/themes/parchment.json ~/.claude/themes/
 ```

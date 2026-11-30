@@ -170,9 +170,13 @@ Other installed layouts can be selected with these commands.
   herdr-app do layout.switch --name minecraft-options
   herdr-app do layout.switch --name print-factory
 
-Alert sounds are in $home/sounds; to use them, add to settings.json:
+Alert sounds are in $home/sounds. To use them, add one of these lines to
+settings.json (settings.json takes a single "sounds" key):
 
+  Paper desk:
   "sounds": { "enabled": true, "blocked": "sounds/desk-bell.mp3", "done": "sounds/wood-knock.mp3" }
+  Minecraft Options:
   "sounds": { "enabled": true, "blocked": "sounds/mc-noteblock.mp3", "done": "sounds/mc-xp.mp3" }
+  Print factory:
   "sounds": { "enabled": true, "blocked": "sounds/pf-alert.mp3", "done": "sounds/pf-done.mp3" }
 EOF
